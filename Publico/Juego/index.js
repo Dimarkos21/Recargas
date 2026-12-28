@@ -10,6 +10,11 @@ const JuegosId = {
   "acecraft":    312 ,
     "asphalt-9-legends":329,
     "roblox":  1042,
+    "blood-strike":241,
+    "8-ball-pool": 328,
+   "free-fire": 2,
+   "pubg-mobile" : 1 ,
+    
 
 };
 

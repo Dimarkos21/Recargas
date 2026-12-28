@@ -1,0 +1,493 @@
+{
+  "ultimoIndice": 5,
+  "ultimosDisenos": [
+    "poster-pack",
+    "vitrina-web",
+    "doble-impacto",
+    "escena-recarga"
+  ],
+  "escenaPorJuego": {
+    "cod-mobile": 1,
+    "blood-strike": 0,
+    "mobile-legends": 1,
+    "pubg-mobile": 1,
+    "roblox": 0,
+    "genshin-impact": 3,
+    "valorant": 3,
+    "brawl-stars": 3,
+    "arena-breakout": 3,
+    "free-fire": 3
+  },
+  "ofertaPorJuego": {
+    "genshin-impact": 0,
+    "blood-strike": 0,
+    "valorant": 0,
+    "brawl-stars": 0,
+    "free-fire": 0,
+    "arena-breakout": 0,
+    "cod-mobile": 0,
+    "mobile-legends": 0,
+    "pubg-mobile": 0
+  },
+  "paquetePorJuego": {
+    "blood-strike": 3,
+    "valorant": 0,
+    "brawl-stars": 0,
+    "free-fire": 0,
+    "arena-breakout": 0,
+    "cod-mobile": 0,
+    "mobile-legends": 0,
+    "pubg-mobile": 0
+  },
+  "fondoPorJuego": {
+    "blood-strike": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\blood-strike\\oficial_04.jpg",
+    "valorant": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\valorant\\oficial_01.jpg",
+    "brawl-stars": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\brawl-stars\\oficial_01.jpg",
+    "free-fire": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\free-fire\\oficial_01.jpg",
+    "arena-breakout": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\arena-breakout\\oficial_01.jpg",
+    "cod-mobile": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\cod-mobile\\oficial_01.jpg",
+    "mobile-legends": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\mobile-legends\\oficial_01.jpg",
+    "pubg-mobile": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\pubg-mobile\\oficial_01.jpg"
+  },
+  "totalPublicados": 11,
+  "historial": [
+    {
+      "fecha": "2026-12-27T06:39:03.680Z",
+      "juego": "Free Fire",
+      "motorImagen": "local",
+      "postId": "DRY_RUN",
+      "archivo": "free-fire_1798353541263.jpg"
+    },
+    {
+      "fecha": "2026-12-27T06:45:28.792Z",
+      "juego": "Free Fire",
+      "motorImagen": "solo-plantilla-pro (sin CF_API_TOKEN)",
+      "postId": "DRY_RUN",
+      "archivo": "free-fire_1798353923380.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:22:23.521Z",
+      "juego": "Call of Duty Mobile",
+      "diseno": "tactico-clasico",
+      "escena": 1,
+      "motorImagen": "plantilla:tactico-clasico (sin arte IA)",
+      "postId": "DRY_RUN",
+      "archivo": "cod-mobile_tactico-clasico_1798356138700.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:22:25.927Z",
+      "juego": "Blood Strike",
+      "diseno": "editorial-lateral",
+      "escena": 1,
+      "motorImagen": "plantilla:editorial-lateral (sin arte IA)",
+      "postId": "DRY_RUN",
+      "archivo": "blood-strike_editorial-lateral_1798356143526.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:22:27.987Z",
+      "juego": "Mobile Legends: Bang Bang",
+      "diseno": "spotlight-esports",
+      "escena": 1,
+      "motorImagen": "plantilla:spotlight-esports (sin arte IA)",
+      "postId": "DRY_RUN",
+      "archivo": "mobile-legends_spotlight-esports_1798356145930.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:22:29.940Z",
+      "juego": "PUBG Mobile",
+      "diseno": "diagonal-energia",
+      "escena": 1,
+      "motorImagen": "plantilla:diagonal-energia (sin arte IA)",
+      "postId": "DRY_RUN",
+      "archivo": "pubg-mobile_diagonal-energia_1798356147992.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:22:32.290Z",
+      "juego": "Roblox",
+      "diseno": "catalogo-grid",
+      "escena": 1,
+      "motorImagen": "plantilla:catalogo-grid (sin arte IA)",
+      "postId": "DRY_RUN",
+      "archivo": "roblox_catalogo-grid_1798356149942.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:22.220Z",
+      "juego": "Genshin Impact",
+      "diseno": "tactico-clasico",
+      "escena": 1,
+      "motorImagen": "portada-web + tactico-clasico",
+      "postId": "DRY_RUN",
+      "archivo": "genshin-impact_tactico-clasico_1798356491113.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:24.737Z",
+      "juego": "Valorant",
+      "diseno": "editorial-lateral",
+      "escena": 1,
+      "motorImagen": "centro-scorpion + editorial-lateral",
+      "postId": "DRY_RUN",
+      "archivo": "valorant_editorial-lateral_1798356502224.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:27.244Z",
+      "juego": "Brawl Stars",
+      "diseno": "spotlight-esports",
+      "escena": 1,
+      "motorImagen": "centro-scorpion + spotlight-esports",
+      "postId": "DRY_RUN",
+      "archivo": "brawl-stars_spotlight-esports_1798356504743.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:29.754Z",
+      "juego": "Arena Breakout",
+      "diseno": "diagonal-energia",
+      "escena": 1,
+      "motorImagen": "portada-web + diagonal-energia",
+      "postId": "DRY_RUN",
+      "archivo": "arena-breakout_diagonal-energia_1798356507247.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:32.136Z",
+      "juego": "Free Fire",
+      "diseno": "catalogo-grid",
+      "escena": 1,
+      "motorImagen": "centro-scorpion + catalogo-grid",
+      "postId": "DRY_RUN",
+      "archivo": "free-fire_catalogo-grid_1798356509760.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:48.148Z",
+      "juego": "Call of Duty Mobile",
+      "diseno": "tactico-clasico",
+      "escena": 2,
+      "motorImagen": "portada-web + tactico-clasico",
+      "postId": "DRY_RUN",
+      "archivo": "cod-mobile_tactico-clasico_1798356523608.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:50.660Z",
+      "juego": "Blood Strike",
+      "diseno": "editorial-lateral",
+      "escena": 2,
+      "motorImagen": "centro-scorpion + editorial-lateral",
+      "postId": "DRY_RUN",
+      "archivo": "blood-strike_editorial-lateral_1798356528153.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:53.437Z",
+      "juego": "Mobile Legends: Bang Bang",
+      "diseno": "spotlight-esports",
+      "escena": 2,
+      "motorImagen": "centro-scorpion + spotlight-esports",
+      "postId": "DRY_RUN",
+      "archivo": "mobile-legends_spotlight-esports_1798356530665.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:57.010Z",
+      "juego": "PUBG Mobile",
+      "diseno": "diagonal-energia",
+      "escena": 2,
+      "motorImagen": "centro-scorpion + diagonal-energia",
+      "postId": "DRY_RUN",
+      "archivo": "pubg-mobile_diagonal-energia_1798356533440.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:28:59.033Z",
+      "juego": "Roblox",
+      "diseno": "catalogo-grid",
+      "escena": 2,
+      "motorImagen": "portada-web + catalogo-grid",
+      "postId": "DRY_RUN",
+      "archivo": "roblox_catalogo-grid_1798356537013.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:29:40.924Z",
+      "juego": "Genshin Impact",
+      "diseno": "tactico-clasico",
+      "escena": 2,
+      "motorImagen": "portada-web + tactico-clasico",
+      "postId": "DRY_RUN",
+      "archivo": "genshin-impact_tactico-clasico_1798356576778.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:29:44.914Z",
+      "juego": "Valorant",
+      "diseno": "editorial-lateral",
+      "escena": 2,
+      "motorImagen": "centro-scorpion + editorial-lateral",
+      "postId": "DRY_RUN",
+      "archivo": "valorant_editorial-lateral_1798356580929.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:29:48.619Z",
+      "juego": "Brawl Stars",
+      "diseno": "spotlight-esports",
+      "escena": 2,
+      "motorImagen": "centro-scorpion + spotlight-esports",
+      "postId": "DRY_RUN",
+      "archivo": "brawl-stars_spotlight-esports_1798356584918.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:29:54.888Z",
+      "juego": "Arena Breakout",
+      "diseno": "diagonal-energia",
+      "escena": 2,
+      "motorImagen": "portada-web + diagonal-energia",
+      "postId": "DRY_RUN",
+      "archivo": "arena-breakout_diagonal-energia_1798356588629.jpg"
+    },
+    {
+      "fecha": "2026-12-27T07:29:58.149Z",
+      "juego": "Free Fire",
+      "diseno": "catalogo-grid",
+      "escena": 2,
+      "motorImagen": "centro-scorpion + catalogo-grid",
+      "postId": "DRY_RUN",
+      "archivo": "free-fire_catalogo-grid_1798356594892.jpg"
+    },
+    {
+      "fecha": "2026-12-27T12:43:04.269Z",
+      "juego": "Call of Duty Mobile",
+      "diseno": "editorial-lateral",
+      "escena": 3,
+      "motorImagen": "portada-web + editorial-lateral",
+      "postId": "TEST_R2_OK",
+      "archivo": "cod-mobile_editorial-lateral_1798375376310.jpg"
+    },
+    {
+      "fecha": "2026-12-27T13:15:02.439Z",
+      "juego": "Blood Strike",
+      "diseno": "diagonal-energia",
+      "escena": 3,
+      "motorImagen": "centro-scorpion + diagonal-energia",
+      "postId": "18347011534302981",
+      "archivo": "blood-strike_diagonal-energia_1798377288974.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:25:52.034Z",
+      "juego": "Mobile Legends: Bang Bang",
+      "diseno": "catalogo-grid",
+      "escena": 3,
+      "motorImagen": "centro-scorpion + catalogo-grid",
+      "postId": "DRY_RUN",
+      "archivo": "mobile-legends_catalogo-grid_1798403146432.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:27:18.912Z",
+      "juego": "PUBG Mobile",
+      "diseno": "editorial-lateral",
+      "escena": 3,
+      "motorImagen": "centro-scorpion + editorial-lateral",
+      "postId": "DRY_RUN",
+      "archivo": "pubg-mobile_editorial-lateral_1798403233971.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:37:45.102Z",
+      "juego": "Roblox",
+      "diseno": "diagonal-energia",
+      "escena": 3,
+      "motorImagen": "portada-web + diagonal-energia",
+      "postId": "18152915257569085",
+      "archivo": "roblox_diagonal-energia_1798403844866.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:57:12.965Z",
+      "juego": "Genshin Impact",
+      "diseno": "cyber-impact",
+      "escena": 3,
+      "motorImagen": "portada-3d + cyber-impact",
+      "postId": "DRY_RUN",
+      "archivo": "genshin-impact_cyber-impact_1798405022270.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:57:15.856Z",
+      "juego": "Valorant",
+      "diseno": "neon-poster",
+      "escena": 3,
+      "motorImagen": "3d-showcase + neon-poster",
+      "postId": "DRY_RUN",
+      "archivo": "valorant_neon-poster_1798405032986.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:57:19.011Z",
+      "juego": "Brawl Stars",
+      "diseno": "esports-spotlight",
+      "escena": 3,
+      "motorImagen": "3d-showcase + esports-spotlight",
+      "postId": "DRY_RUN",
+      "archivo": "brawl-stars_esports-spotlight_1798405035859.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:57:22.752Z",
+      "juego": "Arena Breakout",
+      "diseno": "blitz-diagonal",
+      "escena": 3,
+      "motorImagen": "portada-3d + blitz-diagonal",
+      "postId": "DRY_RUN",
+      "archivo": "arena-breakout_blitz-diagonal_1798405039018.jpg"
+    },
+    {
+      "fecha": "2026-12-27T20:57:26.268Z",
+      "juego": "Free Fire",
+      "diseno": "pro-showcase",
+      "escena": 3,
+      "motorImagen": "3d-showcase + pro-showcase",
+      "postId": "DRY_RUN",
+      "archivo": "free-fire_pro-showcase_1798405042755.jpg"
+    },
+    {
+      "fecha": "2026-12-27T21:00:18.343Z",
+      "juego": "Call of Duty Mobile",
+      "diseno": "cyber-impact",
+      "escena": 1,
+      "motorImagen": "portada-3d + cyber-impact",
+      "postId": "DRY_RUN",
+      "archivo": "cod-mobile_cyber-impact_1798405209228.jpg"
+    },
+    {
+      "fecha": "2026-12-27T21:00:23.122Z",
+      "juego": "Blood Strike",
+      "diseno": "neon-poster",
+      "escena": 1,
+      "motorImagen": "3d-showcase + neon-poster",
+      "postId": "DRY_RUN",
+      "archivo": "blood-strike_neon-poster_1798405218348.jpg"
+    },
+    {
+      "fecha": "2026-12-27T21:00:26.584Z",
+      "juego": "Mobile Legends: Bang Bang",
+      "diseno": "esports-spotlight",
+      "escena": 1,
+      "motorImagen": "3d-showcase + esports-spotlight",
+      "postId": "DRY_RUN",
+      "archivo": "mobile-legends_esports-spotlight_1798405223126.jpg"
+    },
+    {
+      "fecha": "2026-12-27T21:00:29.670Z",
+      "juego": "PUBG Mobile",
+      "diseno": "blitz-diagonal",
+      "escena": 1,
+      "motorImagen": "3d-showcase + blitz-diagonal",
+      "postId": "DRY_RUN",
+      "archivo": "pubg-mobile_blitz-diagonal_1798405226588.jpg"
+    },
+    {
+      "fecha": "2026-12-27T21:00:32.406Z",
+      "juego": "Roblox",
+      "diseno": "pro-showcase",
+      "escena": 1,
+      "motorImagen": "portada-3d + pro-showcase",
+      "postId": "DRY_RUN",
+      "archivo": "roblox_pro-showcase_1798405229674.jpg"
+    },
+    {
+      "fecha": "2026-12-27T21:48:51.358Z",
+      "juego": "Genshin Impact",
+      "diseno": "poster-impacto",
+      "escena": 4,
+      "oferta": 1,
+      "motorImagen": "sin-arte + poster-impacto",
+      "postId": "17960568114290044",
+      "archivo": "genshin-impact_poster-impacto_1798408109348.jpg"
+    },
+    {
+      "fecha": "2026-12-27T22:20:43.716Z",
+      "juego": "Blood Strike",
+      "diseno": "escena-recarga",
+      "paquete": "+100 ORO",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + escena-recarga",
+      "postId": "DRY_RUN",
+      "archivo": "blood-strike_escena-recarga_1798410031996.jpg"
+    },
+    {
+      "fecha": "2026-12-27T22:20:47.338Z",
+      "juego": "Blood Strike",
+      "diseno": "doble-impacto",
+      "paquete": "+500 ORO",
+      "motorImagen": "arte-oficial(oficial_02.jpg) + doble-impacto",
+      "postId": "DRY_RUN",
+      "archivo": "blood-strike_doble-impacto_1798410043738.jpg"
+    },
+    {
+      "fecha": "2026-12-27T22:20:50.303Z",
+      "juego": "Blood Strike",
+      "diseno": "poster-pack",
+      "paquete": "+1,000 ORO",
+      "motorImagen": "arte-oficial(oficial_03.jpg) + poster-pack",
+      "postId": "DRY_RUN",
+      "archivo": "blood-strike_poster-pack_1798410047342.jpg"
+    },
+    {
+      "fecha": "2026-12-27T22:23:07.190Z",
+      "juego": "Valorant",
+      "diseno": "escena-recarga",
+      "paquete": "+475 VP",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + escena-recarga",
+      "postId": "18358709101264436",
+      "archivo": "valorant_escena-recarga_1798410162924.jpg"
+    },
+    {
+      "fecha": "2026-12-27T22:25:17.638Z",
+      "juego": "Brawl Stars",
+      "diseno": "doble-impacto",
+      "paquete": "BRAWL PASS PLUS",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + doble-impacto",
+      "postId": "18117079844241737",
+      "archivo": "brawl-stars_doble-impacto_1798410292335.jpg"
+    },
+    {
+      "fecha": "2026-12-27T22:30:55.547Z",
+      "juego": "Blood Strike",
+      "diseno": "vitrina-web",
+      "paquete": "PASE STRIKE",
+      "motorImagen": "arte-oficial(oficial_04.jpg) + vitrina-web",
+      "postId": "17900047338617951",
+      "archivo": "blood-strike_vitrina-web_1798410636264.jpg"
+    },
+    {
+      "fecha": "2026-12-27T22:52:06.761Z",
+      "juego": "Free Fire",
+      "diseno": "lanzamiento-store",
+      "paquete": "+100 DIAMANTES",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + lanzamiento-store",
+      "postId": "18664519795042608",
+      "archivo": "free-fire_lanzamiento-store_1798411902042.jpg"
+    },
+    {
+      "fecha": "2026-12-27T23:02:43.113Z",
+      "juego": "Arena Breakout",
+      "diseno": "poster-pack",
+      "paquete": "+60 BONDS",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + poster-pack",
+      "postId": "18131780377927327",
+      "archivo": "arena-breakout_poster-pack_1798412536086.jpg"
+    },
+    {
+      "fecha": "2026-12-27T23:04:25.972Z",
+      "juego": "Call of Duty Mobile",
+      "diseno": "vitrina-web",
+      "paquete": "+80 CP",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + vitrina-web",
+      "postId": "17964177615276098",
+      "archivo": "cod-mobile_vitrina-web_1798412644546.jpg"
+    },
+    {
+      "fecha": "2026-12-28T00:50:26.152Z",
+      "juego": "Mobile Legends: Bang Bang",
+      "diseno": "doble-impacto",
+      "paquete": "PASE SEMANAL",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + doble-impacto",
+      "postId": "18052377626820181",
+      "archivo": "mobile-legends_doble-impacto_1798418999313.jpg"
+    },
+    {
+      "fecha": "2026-12-28T01:34:15.086Z",
+      "juego": "PUBG Mobile",
+      "diseno": "escena-recarga",
+      "paquete": "+60 UC",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + escena-recarga",
+      "postId": "18109121489561720",
+      "archivo": "pubg-mobile_escena-recarga_1798421630345.jpg"
+    }
+  ]
+}

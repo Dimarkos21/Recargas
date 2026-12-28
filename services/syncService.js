@@ -1,62 +1,106 @@
 require('dotenv').config();
 const axios = require('axios');
-const { S3Client, PutObjectCommand } = require('@aws-sdk/client-s3');
+const { S3Client, PutObjectCommand, HeadObjectCommand } = require('@aws-sdk/client-s3');
 const Game = require('../models/Game');
 const Product = require('../models/Product');
 const GamePrincipal = require('../models/GamePrincipal');
 
-// Configurar cliente de Cloudflare R2
-const s3Client = new S3Client({
-  region: 'auto',
-  endpoint: process.env.R2_ENDPOINT || `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
-  credentials: {
-    accessKeyId: process.env.R2_ACCESS_KEY_ID,
-    secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
-  },
-});
+// ==========================================
+// CONFIGURACIÓN Y PROTECCIONES DE NEGOCIO
+// ==========================================
+const MARKUP_MULTIPLIER = 1.21; // 21% de margen sobre el costo en USD
+const MIN_VALID_COST_USD = 0.05; // Nunca activar productos con costo <= $0.05 (evita ventas a $0)
+const API_BASE_URL = 'https://shop2topup.com/api/endpoints/v1';
+const BASE_IMAGE_URL = 'https://shop2topup.com/storage/images/';
 
-function calculateSellingPriceUSD(costUSD) {
-  const markupUSD = 1.21; // 20% de ganancia
-  const sellPriceUSD = Number((costUSD * markupUSD).toFixed(2));
-  return { cost_price_usd: costUSD, sell_price_usd: sellPriceUSD };
+// Si quieres sincronizar SOLO tus juegos activos, coloca aquí sus IDs de Categoría Principal (big_category_id).
+// Déjalo vacío [] si prefieres sincronizar todo el catálogo (respetando el filtro de regiones bloqueadas).
+// Ejemplo: [241, 243, 260, 307, 1042]
+const ALLOWED_BIG_CATEGORY_IDS = [];
+
+// Palabras clave de categorías/regiones que NO debes vender en LATAM (ej. MENA)
+const BLOCKED_CATEGORY_REGEX = /\b(mena|china|cn|russia|ru|cis|turkey|tr|turquia|vietnam|vn|indonesia|id|malaysia|my|philippines|ph|thailand|th|taiwan|tw|korea|kr|japan|jp)\b/i;
+
+// Evita que dos ejecuciones del CRON se solapen y corrompan datos
+let isSyncing = false;
+
+// Configurar cliente de Cloudflare R2 solo si existen credenciales válidas
+const R2_BUCKET = (process.env.R2_BUCKET_NAME || '').trim();
+const isR2Configured = Boolean(
+  R2_BUCKET &&
+  !R2_BUCKET.includes(' ') &&
+  process.env.R2_ACCESS_KEY_ID &&
+  process.env.R2_SECRET_ACCESS_KEY &&
+  (process.env.R2_ENDPOINT || process.env.R2_ACCOUNT_ID)
+);
+
+const s3Client = isR2Configured
+  ? new S3Client({
+      region: 'auto',
+      endpoint: process.env.R2_ENDPOINT || `https://${process.env.R2_ACCOUNT_ID}.r2.cloudflarestorage.com`,
+      credentials: {
+        accessKeyId: process.env.R2_ACCESS_KEY_ID,
+        secretAccessKey: process.env.R2_SECRET_ACCESS_KEY,
+      },
+    })
+  : null;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Calcula precio de venta redondeando SIEMPRE hacia arriba al centavo
+ * para nunca perder margen en paquetes pequeños.
+ */
+function calculateSellingPriceUSD(rawCost) {
+  const costUSD = Number(rawCost);
+  if (!Number.isFinite(costUSD) || costUSD < MIN_VALID_COST_USD) {
+    return null; // Costo inválido o en 0: rechazar producto
+  }
+
+  const sellPriceUSD = Math.ceil(costUSD * MARKUP_MULTIPLIER * 100) / 100;
+
+  if (!Number.isFinite(sellPriceUSD) || sellPriceUSD <= costUSD) {
+    return null;
+  }
+
+  return {
+    cost_price_usd: Number(costUSD.toFixed(6)),
+    sell_price_usd: sellPriceUSD,
+  };
 }
 
 function slugify(text) {
-  return text
+  return (text || 'general')
     .toString()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .trim()
-    .replace(/[^a-z0-9]/g, '_')
-    .replace(/_+/g, '_');
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '') || 'general';
 }
 
 /**
- * Extrae la región real analizando el texto (Solo acepta países/regiones válidas, filtra monedas como Riot Cash)
+ * Extrae regiones válidas de un texto (filtra monedas y palabras no geográficas)
  */
 function extractRegionFromText(text) {
   if (!text) return [];
-  
+
   const validRegions = [
-    'Global', 'USA', 'US', 'Latam', 'Europe', 'EU', 'Asia', 'Brazil', 'Brasil', 
-    'Mexico', 'México', 'Australia', 'Turkey', 'Turquía', 'Argentina', 'Chile', 
-    'Colombia', 'Peru', 'Perú', 'Southeast Asia', 'MENA', 'CIS'
+    'Global', 'USA', 'US', 'Latam', 'Europe', 'EU', 'Asia', 'Brazil', 'Brasil',
+    'Mexico', 'México', 'Australia', 'Turkey', 'Turquía', 'Argentina', 'Chile',
+    'Colombia', 'Peru', 'Perú', 'Southeast Asia', 'MENA', 'CIS',
   ];
 
-  const found = validRegions.filter(reg => {
-    const regex = new RegExp(`\\b${reg}\\b`, 'i');
-    return regex.test(text);
-  });
-
+  const found = validRegions.filter((reg) => new RegExp(`\\b${reg}\\b`, 'i').test(text));
   if (found.length > 0) return [...new Set(found)];
 
   const parenthesisMatch = text.match(/\(([^)]+)\)/);
   if (parenthesisMatch) {
     const cleaned = parenthesisMatch[1].trim();
-    const invalidWords = ['cash', 'points', 'diamonds', 'uc', 'topup', 'vp', 'RP', 'gcoins'];
-    const isInvalid = invalidWords.some(w => cleaned.toLowerCase().includes(w));
-    
+    const invalidWords = ['cash', 'points', 'diamonds', 'uc', 'topup', 'vp', 'rp', 'gcoins', 'gold', 'bonus'];
+    const isInvalid = invalidWords.some((w) => cleaned.toLowerCase().includes(w));
+
     if (cleaned.length > 2 && !isInvalid) {
       return [cleaned];
     }
@@ -66,255 +110,404 @@ function extractRegionFromText(text) {
 }
 
 /**
- * Descarga la imagen y la sube a R2
+ * Verifica si un archivo ya existe en R2 para no re-subirlo en cada CRON
  */
-async function downloadAndUploadImageToR2(folderPath, imageFilename) {
-  if (!imageFilename) return null;
+async function existsInR2(r2Key) {
+  if (!s3Client) return false;
+  try {
+    await s3Client.send(new HeadObjectCommand({ Bucket: R2_BUCKET, Key: r2Key }));
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
+
+/**
+ * Descarga la imagen de Shop2TopUp y la sube a R2 solo si no existe aún
+ */
+async function downloadAndUploadImageToR2(folderPath, imageSource) {
+  if (!imageSource || !s3Client) return null;
 
   try {
-    const BASE_IMAGE_URL = "https://shop2topup.com/storage/images/";
-    const fetchUrl = `${BASE_IMAGE_URL}${imageFilename}`;
+    const isFullUrl = /^https?:\/\//i.test(imageSource);
+    const fetchUrl = isFullUrl ? imageSource : `${BASE_IMAGE_URL}${imageSource.replace(/^\/+/, '')}`;
 
-    const imageResponse = await axios.get(fetchUrl, { responseType: 'arraybuffer' });
-    const buffer = Buffer.from(imageResponse.data);
-    const r2Key = `${folderPath}/${imageFilename}`;
+    // Extrae solo el nombre limpio del archivo
+    const cleanFilename = decodeURIComponent(fetchUrl.split('?')[0].split('/').pop() || '');
+    if (!cleanFilename) return null;
 
-    await s3Client.send(new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET_NAME || 'imagenes optigest',
-      Key: r2Key,
-      Body: buffer,
-      ContentType: 'image/webp'
-    }));
+    const r2Key = `${folderPath}/${cleanFilename}`;
+
+    // Si ya existe en R2, evitamos descargar y resubir
+    if (await existsInR2(r2Key)) {
+      return r2Key;
+    }
+
+    const imageResponse = await axios.get(fetchUrl, {
+      responseType: 'arraybuffer',
+      timeout: 15000,
+    });
+
+    const contentType = imageResponse.headers['content-type'] || 'image/webp';
+
+    await s3Client.send(
+      new PutObjectCommand({
+        Bucket: R2_BUCKET,
+        Key: r2Key,
+        Body: Buffer.from(imageResponse.data),
+        ContentType: contentType,
+      })
+    );
 
     return r2Key;
   } catch (error) {
-    console.warn(`⚠️ No se pudo descargar la imagen ${imageFilename} desde la API.`);
+    console.warn(`⚠️ No se pudo procesar la imagen (${imageSource}): ${error.message}`);
     return null;
   }
 }
 
 /**
- * Consulta los requisitos oficiales de la API para una categoría específica
+ * Crea cliente Axios validando que exista la API Key
  */
-async function fetchCategoryRegionsFromAPI(categoryId) {
-  try {
-    const response = await axios.get(`https://shop2topup.com/api/endpoints/v1/catalog/category/${categoryId}/requirements`, {
-      headers: { 'Authorization': `Bearer ${process.env.SHOP2TOPUP_API_KEY}` }
-    });
+function createApiClient() {
+  const apiKey = (process.env.SHOP2TOPUP_API_KEY || '').trim();
+  if (!apiKey) {
+    throw new Error('SHOP2TOPUP_API_KEY no está definida en el archivo .env');
+  }
 
-    const requirements = response.data.requirements || [];
-    
-    const regionField = requirements.find(req => 
-      req.field_name?.toLowerCase().includes('server') || 
-      req.field_name?.toLowerCase().includes('region') ||
-      req.field_name?.toLowerCase().includes('zone') ||
-      req.field_name?.toLowerCase().includes('country')
+  return axios.create({
+    baseURL: API_BASE_URL,
+    timeout: 25000,
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      Accept: 'application/json',
+    },
+  });
+}
+
+/**
+ * Consulta los requisitos oficiales de la API para una categoría específica.
+ * Devuelve { regions, fatalAuthError } para frenar el bucle si la API Key falla.
+ */
+async function fetchCategoryRegionsFromAPI(apiClient, categoryId) {
+  try {
+    const response = await apiClient.get(`/catalog/category/${categoryId}/requirements`);
+    const requirements = response.data?.requirements || [];
+
+    const regionField = requirements.find((req) =>
+      /(server|region|zone|country)/i.test(req.field_name || '')
     );
 
-    if (regionField && regionField.select_options) {
-      return regionField.select_options; 
+    if (regionField && Array.isArray(regionField.select_options)) {
+      return { regions: regionField.select_options, fatalError: false };
     }
 
-    return [];
+    return { regions: [], fatalError: false };
   } catch (error) {
-    return [];
+    const code = error.response?.data?.code;
+    const status = error.response?.status;
+
+    if (code === 'INVALID_API_KEY' || status === 401 || status === 403) {
+      console.error(`🛑 Error de autenticación en requisitos (cat ${categoryId}):`, error.response?.data || error.message);
+      return { regions: [], fatalError: true };
+    }
+
+    if (status === 429) {
+      console.warn(`⏳ Rate limit alcanzado consultando categoría ${categoryId}. Pausando 3s...`);
+      await sleep(3000);
+    }
+
+    return { regions: [], fatalError: false };
   }
 }
 
 const syncCatalogWithShop2TopUp = async () => {
-  try {
-    console.log('🔄 [CRON] Fase 1: Sincronizando catálogo completo (Categorías Principales, Juegos y Productos)...');
+  if (isSyncing) {
+    console.log('⏭️ [CRON] Ya hay una sincronización en curso. Se omite esta ejecución.');
+    return;
+  }
 
-    // Descargamos subcategorías, categorías y categorías principales en paralelo
+  isSyncing = true;
+
+  try {
+    const apiClient = createApiClient();
+
+    if (!isR2Configured) {
+      console.warn('⚠️ [CRON] R2 no configurado correctamente (revisa R2_BUCKET_NAME sin espacios y credenciales). Se omitirá la subida de imágenes.');
+    }
+
+    console.log('🔄 [CRON] Fase 1: Descargando catálogo de Shop2TopUp...');
+
     const [subcategoriesRes, categoriesRes, bigCategoriesRes] = await Promise.all([
-      axios.get('https://shop2topup.com/api/endpoints/v1/catalog/subcategories', {
-        headers: { 'Authorization': `Bearer ${process.env.SHOP2TOPUP_API_KEY}` }
-      }),
-      axios.get('https://shop2topup.com/api/endpoints/v1/catalog/categories?for_ui=true', {
-        headers: { 'Authorization': `Bearer ${process.env.SHOP2TOPUP_API_KEY}` }
-      }),
-      axios.get('https://shop2topup.com/api/endpoints/v1/catalog/big-categories?for_ui=true', {
-        headers: { 'Authorization': `Bearer ${process.env.SHOP2TOPUP_API_KEY}` }
-      })
+      apiClient.get('/catalog/subcategories'),
+      apiClient.get('/catalog/categories?for_ui=true'),
+      apiClient.get('/catalog/big-categories?for_ui=true'),
     ]);
 
-    const apiProducts = subcategoriesRes.data.subcategories || subcategoriesRes.data.data || [];
-    const apiCategories = categoriesRes.data.categories || categoriesRes.data.data || [];
-    const apiBigCategories = bigCategoriesRes.data.big_categories || bigCategoriesRes.data.data || [];
+    const apiProducts = subcategoriesRes.data?.subcategories || subcategoriesRes.data?.data || [];
+    const apiCategories = categoriesRes.data?.categories || categoriesRes.data?.data || [];
+    const apiBigCategories = bigCategoriesRes.data?.big_categories || bigCategoriesRes.data?.data || [];
 
-    if (apiProducts.length === 0) {
-      console.log('⚠️ [CRON] La API no devolvió productos.');
+    if (!Array.isArray(apiProducts) || apiProducts.length === 0) {
+      console.warn('⚠️ [CRON] La API no devolvió productos. Abortando para no alterar el catálogo actual.');
       return;
     }
 
     let bigCatProcessedCount = 0;
     let gamesProcessedCount = 0;
     let productsProcessedCount = 0;
+    let skippedBlockedCount = 0;
+    let skippedInvalidPriceCount = 0;
 
-    const bigCatMap = new Map();
-    const gameMap = new Map();
+    // Mapas de referencia rápida
+    const bigCatMap = new Map(); // bigCatId -> { _id, name, slug }
+    const gameMap = new Map();   // catId -> { _id, name, folderSlug }
+    const blockedCategoryIds = new Set();
+    const syncedProductExternalIds = new Set();
+    const syncedGameDocs = [];
 
-    // 0. Guardar Categorías Principales (GamePrincipal) usando external_id
+    const hasWhitelist = ALLOWED_BIG_CATEGORY_IDS.length > 0;
+
+    // 0. Guardar Categorías Principales (GamePrincipal)
     for (const bigCat of apiBigCategories) {
       const bigCatId = Number(bigCat.id || bigCat.external_id);
-      const bigCatName = bigCat.name || 'General';
+      const bigCatName = (bigCat.name || 'General').trim();
 
-      if (!bigCatId || isNaN(bigCatId)) continue;
+      if (!bigCatId || Number.isNaN(bigCatId)) continue;
+      if (hasWhitelist && !ALLOWED_BIG_CATEGORY_IDS.includes(bigCatId)) continue;
 
       const bigCatDoc = await GamePrincipal.findOneAndUpdate(
         { external_id: bigCatId },
-        { 
+        {
           $set: {
             name: bigCatName,
             description: bigCat.description || '',
-            image_url: bigCat.image_url || bigCat.imageUrl || ''
+            image_url: bigCat.image_url || bigCat.imageUrl || '',
           },
-          $setOnInsert: { external_id: bigCatId }
+          $setOnInsert: { external_id: bigCatId },
         },
         { upsert: true, new: true, setDefaultsOnInsert: true }
       );
 
       if (bigCatDoc) {
-        bigCatMap.set(bigCatId, bigCatDoc._id);
+        bigCatMap.set(bigCatId, {
+          _id: bigCatDoc._id,
+          name: bigCatName,
+          slug: slugify(bigCatName),
+        });
         bigCatProcessedCount++;
       }
     }
 
-    // 1. Guardar todos los Juegos (Categorías) enlazados a su Categoría Principal
+    // 1. Guardar Juegos (Categorías) filtrando regiones bloqueadas (como MENA)
     for (const cat of apiCategories) {
       const catId = Number(cat.id);
-      const catName = cat.name || 'General';
+      const catName = (cat.name || 'General').trim();
       const catImage = cat.image_url || cat.imageUrl || '';
       const catDesc = cat.description || '';
       const bigCatId = Number(cat.big_category_id);
 
-      if (!catId || isNaN(catId)) continue;
+      if (!catId || Number.isNaN(catId)) continue;
 
-      // Obtenemos el ID de MongoDB de la categoría principal para relacionarla
-      const principalId = bigCatMap.get(bigCatId) || null;
+      // Si hay whitelist y esta categoría no pertenece a un juego permitido, saltar
+      if (hasWhitelist && !bigCatMap.has(bigCatId)) {
+        blockedCategoryIds.add(catId);
+        continue;
+      }
 
-      const gameSlug = slugify(catName);
-      const folderPath = `juegos/${gameSlug}/logo`;
+      // Bloquear categorías de regiones incompatibles (ej. Direct Topup Mena)
+      if (BLOCKED_CATEGORY_REGEX.test(catName)) {
+        blockedCategoryIds.add(catId);
+        skippedBlockedCount++;
+        continue;
+      }
 
-      if (catImage) {
-        await downloadAndUploadImageToR2(folderPath, catImage);
+      const principalInfo = bigCatMap.get(bigCatId) || null;
+      // Ruta única por juego + categoría + ID (evita que "Direct Topup" sobrescriba otros juegos en R2)
+      const folderSlug = principalInfo
+        ? `${principalInfo.slug}/${slugify(catName)}_${catId}`
+        : `${slugify(catName)}_${catId}`;
+
+      let finalImageUrl = catImage;
+      if (catImage && isR2Configured) {
+        const uploadedKey = await downloadAndUploadImageToR2(`juegos/${folderSlug}/logo`, catImage);
+        if (uploadedKey) finalImageUrl = uploadedKey;
       }
 
       const gameDoc = await Game.findOneAndUpdate(
         { external_id: catId },
-        { 
+        {
           $set: {
             name: catName,
             description: catDesc,
-            image_url: catImage,
-            game_principal: principalId // Enlace con GamePrincipal (Asegúrate de agregarlo a tu esquema Game si deseas guardarlo físicamente)
+            image_url: finalImageUrl,
+            game_principal: principalInfo ? principalInfo._id : null,
           },
-          $setOnInsert: { external_id: catId }
+          $setOnInsert: { external_id: catId },
         },
         { upsert: true, new: true, setDefaultsOnInsert: true }
       );
 
       if (gameDoc) {
-        gameMap.set(catId, gameDoc._id);
+        gameMap.set(catId, {
+          _id: gameDoc._id,
+          name: catName,
+          folderSlug,
+        });
+        syncedGameDocs.push(gameDoc);
         gamesProcessedCount++;
       }
     }
 
-    // 2. Guardar todos los Productos (Subcategorías)
+    // 2. Guardar Productos (Subcategorías) con validación estricta de precio y disponibilidad
     for (const item of apiProducts) {
-      const apiProductId = item.item_id || item.id;
-      if (!apiProductId) continue; 
+      const apiProductId = item.item_id ?? item.id;
+      if (!apiProductId) continue;
 
       const categoryId = Number(item.category_id);
-      const categoryName = item.category_name || 'General';
-      const costoBaseUsd = parseFloat(item.price) || 0;
+      const categoryName = (item.category_name || 'General').trim();
+      const itemName = (item.name || '').trim();
 
-      let gameId = gameMap.get(categoryId);
-      
-      if (!gameId) {
-        const gameSlug = slugify(categoryName);
+      if (!categoryId || Number.isNaN(categoryId)) continue;
+
+      // Ignorar productos de categorías bloqueadas (MENA, etc.) o fuera de whitelist
+      if (blockedCategoryIds.has(categoryId) || BLOCKED_CATEGORY_REGEX.test(categoryName) || BLOCKED_CATEGORY_REGEX.test(itemName)) {
+        continue;
+      }
+
+      if (hasWhitelist && !gameMap.has(categoryId)) {
+        continue;
+      }
+
+      // Validar que el costo sea válido para evitar ventas a $0 o con pérdida
+      const pricing = calculateSellingPriceUSD(item.price);
+      if (!pricing) {
+        skippedInvalidPriceCount++;
+        console.warn(`⚠️ Producto omitido por precio inválido (${item.price}): [${apiProductId}] ${itemName}`);
+        continue;
+      }
+
+      // Verificar si la API indica explícitamente que el producto está sin stock o deshabilitado
+      const isActiveInProvider =
+        item.in_stock !== false &&
+        item.is_active !== false &&
+        item.enabled !== false &&
+        item.status !== 'inactive' &&
+        item.status !== 'out_of_stock';
+
+      let gameInfo = gameMap.get(categoryId);
+
+      if (!gameInfo) {
+        const fallbackSlug = `${slugify(categoryName)}_${categoryId}`;
         const fallbackGame = await Game.findOneAndUpdate(
           { external_id: categoryId },
-          { 
+          {
             $set: {
               name: categoryName,
-              description: '',
-              image_url: ''
             },
-            $setOnInsert: { external_id: categoryId }
+            $setOnInsert: {
+              external_id: categoryId,
+              description: '',
+              image_url: '',
+            },
           },
           { upsert: true, new: true, setDefaultsOnInsert: true }
         );
-        gameId = fallbackGame._id;
-        gameMap.set(categoryId, gameId);
+        gameInfo = { _id: fallbackGame._id, name: categoryName, folderSlug: fallbackSlug };
+        gameMap.set(categoryId, gameInfo);
+        syncedGameDocs.push(fallbackGame);
       }
 
-      const productImages = item.image_url || item.imageUrl || '';
-      if (productImages) {
-        const gameSlug = slugify(categoryName);
-        const productFolderPath = `juegos/${gameSlug}/productos`;
-        await downloadAndUploadImageToR2(productFolderPath, productImages);
+      const rawProductImage = item.image_url || item.imageUrl || '';
+      let finalProductImage = rawProductImage;
+      if (rawProductImage && isR2Configured) {
+        const uploadedKey = await downloadAndUploadImageToR2(`juegos/${gameInfo.folderSlug}/productos`, rawProductImage);
+        if (uploadedKey) finalProductImage = uploadedKey;
       }
-
-      const pricing = calculateSellingPriceUSD(costoBaseUsd);
 
       await Product.findOneAndUpdate(
         { external_id: apiProductId },
-        { 
+        {
           $set: {
-            name: item.name,
+            name: itemName,
             cost_price_usd: pricing.cost_price_usd,
             sell_price_usd: pricing.sell_price_usd,
-            game: gameId,
+            game: gameInfo._id,
             category_id: categoryId,
             product_type: item.product_type || 'topup',
-            is_available: true,
-            lastSyncedAt: new Date()
+            image_url: finalProductImage,
+            is_available: isActiveInProvider,
+            lastSyncedAt: new Date(),
           },
-          $setOnInsert: { external_id: apiProductId }
+          $setOnInsert: { external_id: apiProductId },
         },
         { upsert: true, new: true, setDefaultsOnInsert: true }
       );
 
+      if (isActiveInProvider) {
+        syncedProductExternalIds.add(apiProductId);
+      }
       productsProcessedCount++;
     }
 
-    console.log(`✅ [CRON] Fase 1 finalizada: ${bigCatProcessedCount} categorías principales, ${gamesProcessedCount} juegos y ${productsProcessedCount} productos guardados.`);
+    // 3. CRÍTICO: Desactivar en MongoDB cualquier producto que el proveedor quitó, bloqueó (MENA) o dejó sin precio válido
+    if (syncedProductExternalIds.size > 0) {
+      const deactivated = await Product.updateMany(
+        {
+          external_id: { $nin: Array.from(syncedProductExternalIds) },
+          is_available: true,
+        },
+        { $set: { is_available: false } }
+      );
 
-    // ==========================================
-    // FASE 2: CONSULTAR Y ACTUALIZAR REGIONES 1 POR 1
-    // ==========================================
-    console.log('🔄 [CRON] Fase 2: Consultando regiones uno por uno...');
-
-    const allGames = await Game.find({});
-    
-    for (const game of allGames) {
-      let regions = await fetchCategoryRegionsFromAPI(game.external_id);
-
-      if (regions.length === 0) {
-        regions = extractRegionFromText(game.name);
-      }
-
-      await Game.updateOne({ _id: game._id }, { $set: { regions } });
-
-      const associatedProducts = await Product.find({ game: game._id });
-      
-      for (const prod of associatedProducts) {
-        let prodRegions = [...regions];
-        
-        if (prodRegions.length === 0) {
-          prodRegions = extractRegionFromText(prod.name);
-        }
-
-        await Product.updateOne({ _id: prod._id }, { $set: { regions: prodRegions } });
+      if (deactivated.modifiedCount > 0) {
+        console.log(`🛡️ [CRON] Se desactivaron ${deactivated.modifiedCount} productos obsoletos, sin stock o de regiones bloqueadas.`);
       }
     }
 
-    console.log('✅ [CRON] Fase 2 completada: Regiones asignadas correctamente a juegos y productos.');
-    console.log('🏁 Sincronización total finalizada con éxito.');
+    console.log(
+      `✅ [CRON] Fase 1 lista: ${bigCatProcessedCount} principales | ${gamesProcessedCount} juegos | ${productsProcessedCount} productos | ${skippedBlockedCount} categorías bloqueadas | ${skippedInvalidPriceCount} precios inválidos.`
+    );
 
+    // ==========================================
+    // FASE 2: CONSULTAR Y ACTUALIZAR REGIONES (solo juegos sincronizados)
+    // ==========================================
+    console.log(`🔄 [CRON] Fase 2: Consultando regiones para ${syncedGameDocs.length} juegos...`);
+
+    for (const game of syncedGameDocs) {
+      const { regions: apiRegions, fatalError } = await fetchCategoryRegionsFromAPI(apiClient, game.external_id);
+
+      if (fatalError) {
+        console.error('🛑 [CRON] Fase 2 detenida por error de API Key.');
+        break;
+      }
+
+      let regions = apiRegions.length > 0 ? apiRegions : extractRegionFromText(game.name);
+
+      await Game.updateOne({ _id: game._id }, { $set: { regions } });
+
+      if (regions.length > 0) {
+        // Actualización masiva en 1 sola consulta en vez de producto por producto
+        await Product.updateMany({ game: game._id }, { $set: { regions } });
+      } else {
+        const associatedProducts = await Product.find({ game: game._id }, { _id: 1, name: 1 }).lean();
+        for (const prod of associatedProducts) {
+          const prodRegions = extractRegionFromText(prod.name);
+          if (prodRegions.length > 0) {
+            await Product.updateOne({ _id: prod._id }, { $set: { regions: prodRegions } });
+          }
+        }
+      }
+
+      // Pausa corta para evitar bloqueos por rate-limit de Shop2TopUp
+      await sleep(200);
+    }
+
+    console.log('🏁 [CRON] Sincronización total finalizada con éxito.');
   } catch (error) {
     console.error('❌ [CRON] Error crítico en la sincronización:', error.response?.data || error.message);
+  } finally {
+    isSyncing = false;
   }
 };
 

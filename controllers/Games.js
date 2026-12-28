@@ -143,7 +143,7 @@ GamesRouter.get("/TotalBilletera", userExtractor, async (request, response) => {
 
 GamesRouter.get("/", async (request, response) => {
     try {
-        const nombresBuscados = ['arena breakout', 'call of duty', "Discord", "genshin impact", "Oxide", "AceCraft", "Asphalt 9","Roblox",];
+    const nombresBuscados = ['arena breakout', 'call of duty mobile', "genshin impact", "Oxide", "AceCraft", "Asphalt 9", "Free", "Blood Strike", "PUBG Mobile","8 Ball Pool"];
         const regexPattern = new RegExp(nombresBuscados.join('|'), 'i');
 
         const juegos = await GamePrincipal.find({
@@ -463,7 +463,15 @@ GamesRouter.get("/1/:name", async (request, response) => {
  let  subcategoria = null;
 if ( externalIdNum === 1042) {
       subcategoria = await GameModel.findById("6af262cb39b04d88a8ee1c5c").lean();
-} else {
+} 
+else if( externalIdNum === 2) {
+      subcategoria = await GameModel.findById("6af2627d39b04d88a8ee1bb9").lean();
+} else if (externalIdNum === 1){
+      subcategoria = await GameModel.findById("6af2621539b04d88a8ee1b23").lean();
+}
+
+else {
+    
        subcategoria = await GameModel.findOne({ game_principal: juego._id }).lean();   
 }
      console.log("SE INICIO")

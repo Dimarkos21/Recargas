@@ -262,7 +262,11 @@ app.use(
         "'self'",
         "data:",
         "blob:",
-        
+        "https://i.pinimg.com/736x/63/cd/f3/63cdf31ccc8d79326a990ec49cad49cf.jpg", // Pug mobile
+        "https://live-assets.web.stumbleguys.com/cms/website_309b26b7bc.webp", //stumble guys 
+        "https://minigamesville.com/wp-content/smush-webp/2025/08/8-Ball-Pool.png.webp", // 8 ball pool
+        "https://img.gg.deals/bc/4d/a7c213fec88d1b958bc5626c0652aaff8f33_1232xr706_Q100.jpg", // Blood Strike
+        "https://tse2.mm.bing.net/th/id/OIP.1Kw_KPa_6DNqGVoL2PPDFwHaHa?r=0&rs=1&pid=ImgDetMain&o=7&rm=3", // FREE FIREE
         "https://static1-es.millenium.gg/articles/7/27/62/7/@/127390-genshinpic004-1620x800-article_cover_bd-1.jpg",
         "https://i.playground.ru/e/ZiVMN8BdZQfIY_mU6dZwNg.jpeg",
         "https://www.uptoplay.net/imagescropped/oxidesurvivalislandicon128.jpgplus.webp",
@@ -432,5 +436,17 @@ app.use('/api/pedidos', userExtractor, pedidosRouter);
 
 // Rutas API BACKEND ADMIN
 app.use('/api/negociosControl', userExtractor, NegociosControlRouter);
+
+// --- ACTIVACIÓN AUTOMÁTICA DEL BOT DE INSTAGRAM ---
+if (process.env.ENABLE_IG_BOT !== "false") {
+  import("./botinstagram.mjs")
+    .then(({ iniciarBotInstagram }) => {
+      iniciarBotInstagram();
+    })
+    .catch((err) => {
+      console.error("[BOT INSTAGRAM] Error al iniciar junto al servidor:", err.message);
+    });
+}
+
 
 module.exports = app;
