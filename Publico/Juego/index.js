@@ -14,6 +14,7 @@ const JuegosId = {
     "8-ball-pool": 328,
    "free-fire": 2,
    "pubg-mobile" : 1 ,
+   "mobile-legends-bang-bang": 264,
     
 
 };

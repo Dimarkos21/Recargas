@@ -20,11 +20,62 @@ const Tasa = require('../models/tasap2p');
 
 const esWorkerPrincipal = () => !process.env.NODE_APP_INSTANCE || process.env.NODE_APP_INSTANCE === '0';
 
+
+
 const redondear2 = (valor) => {
     const num = Number(valor);
     if (!Number.isFinite(num)) return 0;
     return Math.round((num + Number.EPSILON) * 100) / 100;
 };
+
+const redondearArriba2 = (valor) => {
+    const num = Number(valor);
+    if (!Number.isFinite(num) || num <= 0) return 0;
+    return Math.ceil((num - 1e-12) * 100) / 100;
+};
+
+
+
+// =========================================================================
+// CONFIGURACIÓN Y CONSTANTES GENERALES
+// =========================================================================
+
+function CalculoComisionConIvaReal(costoUsdt, gananciaPct, tasaP2p, comisionPasarela = 0.02, iva = 0.16) {
+    const usdtNetoObjetivo = costoUsdt * (1 + gananciaPct);
+    const bsParaBinance = usdtNetoObjetivo * tasaP2p;
+    const factorNeto = (1 / (1 + iva)) - comisionPasarela;
+    if (factorNeto <= 0) throw new Error('IVA y comisión superan el 100%');
+
+    const precioFinalBs = bsParaBinance / factorNeto;
+    return redondearArriba2(precioFinalBs);
+}
+
+function calcularPreciosProducto(producto, tasaBs) {
+    // Exige cost_price_usd limpio para evitar doble recargo con sell_price_usd
+    const costoBase = Number(producto?.cost_price_usd) || 0;
+
+    if (costoBase <= 0 || !Number.isFinite(tasaBs) || tasaBs <= 0) {
+        return { costoBase: 0, precioProveedorUsd: 0, precioFinalUsd: 0, precioFinalBs: 0 };
+    }
+
+    // Tope de seguridad: solo +1% sobre el costo real por microvariaciones entre sincronizaciones
+    const precioProveedorUsd = Number((costoBase * 1.01).toFixed(4));
+
+    const margenDeseado = 0.10;    // 10% de ganancia neta en USDT sobre el costo
+    const comisionPasarela = 0.02; // 2% comisión de pasarela (Débito Inmediato)
+    const ivaTotal = 0.16;         // 16% IVA sobre el total facturado
+
+    const precioFinalBs = CalculoComisionConIvaReal(
+        costoBase,
+        margenDeseado,
+        tasaBs,
+        comisionPasarela,
+        ivaTotal
+    );
+    const precioFinalUsd = redondearArriba2(precioFinalBs / tasaBs);
+
+    return { costoBase, precioProveedorUsd, precioFinalUsd, precioFinalBs };
+}
 
 const esErrorTransitorioMongo = (error) => {
     if (!error) return false;
@@ -143,7 +194,7 @@ GamesRouter.get("/TotalBilletera", userExtractor, async (request, response) => {
 
 GamesRouter.get("/", async (request, response) => {
     try {
-    const nombresBuscados = ['arena breakout', 'call of duty mobile', "genshin impact", "Oxide", "AceCraft", "Asphalt 9", "Free", "Blood Strike", "PUBG Mobile","8 Ball Pool"];
+    const nombresBuscados = ['arena breakout', 'call of duty mobile', "genshin impact", "Oxide", "AceCraft", "Asphalt 9", "Free", "Blood Strike", "PUBG Mobile","8 Ball Pool", "Mobile Legends: Bang"];
         const regexPattern = new RegExp(nombresBuscados.join('|'), 'i');
 
         const juegos = await GamePrincipal.find({
@@ -159,56 +210,9 @@ GamesRouter.get("/", async (request, response) => {
 // =========================================================================
 // CÁLCULO DE COSTES Y GANANCIA (Única fuente de verdad)
 // =========================================================================
-function CalculoComisionConIvaReal(costoUsdt, gananciaPct, tasaP2p, comisionPasarela = 0.02, iva = 0.16) {
-    const usdtNetoObjetivo = costoUsdt * (1 + gananciaPct);
-    const bsParaBinance = usdtNetoObjetivo * tasaP2p;
-    const gananciaBs = (costoUsdt * gananciaPct) * tasaP2p;
-    const ivaSobreGanancia = gananciaBs * iva;
 
-    const totalNecesario = bsParaBinance + ivaSobreGanancia;
-    const precioFinalBs = totalNecesario / (1 - comisionPasarela);
 
-    return Number(precioFinalBs.toFixed(2));
-}
 
-function calcularPreciosProducto(producto, tasaBs) {
-    const costoBase = Number(producto?.cost_price_usd) > 0
-        ? Number(producto.cost_price_usd)
-        : Number(producto?.sell_price_usd) || 0;
-
-    const precioProveedorUsd = Number(producto?.sell_price_usd) > 0
-        ? Number(producto.sell_price_usd)
-        : costoBase;
-
-    if (costoBase <= 0 || !Number.isFinite(tasaBs) || tasaBs <= 0) {
-        return {
-            costoBase: 0,
-            precioProveedorUsd: 0,
-            precioFinalUsd: 0,
-            precioFinalBs: 0
-        };
-    }
-
-    const margenDeseado = 0.20;    // 20% de ganancia neta en USDT sobre el costo
-    const comisionPasarela = 0.02; // 2% comisión de pasarela (Débito Inmediato)
-    const ivaComision = 0.16;      // 16% IVA aplicado sobre la ganancia
-
-    const precioFinalBs = CalculoComisionConIvaReal(
-        costoBase,
-        margenDeseado,
-        tasaBs,
-        comisionPasarela,
-        ivaComision
-    );
-    const precioFinalUsd = redondear2(precioFinalBs / tasaBs);
-
-    return {
-        costoBase,
-        precioProveedorUsd,
-        precioFinalUsd,
-        precioFinalBs
-    };
-}
 
 // =========================================================================
 // BINANCE TASA P2P Y VIGILANTE EN MONGODB
@@ -468,8 +472,9 @@ else if( externalIdNum === 2) {
       subcategoria = await GameModel.findById("6af2627d39b04d88a8ee1bb9").lean();
 } else if (externalIdNum === 1){
       subcategoria = await GameModel.findById("6af2621539b04d88a8ee1b23").lean();
-}
-
+} else if ( externalIdNum === 264)
+{     subcategoria = await GameModel.findById("6af2627a39b04d88a8ee1bb4").lean(); }
+    
 else {
     
        subcategoria = await GameModel.findOne({ game_principal: juego._id }).lean();   

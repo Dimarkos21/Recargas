@@ -1,55 +1,60 @@
 {
-  "ultimoIndice": 5,
+  "ultimoIndice": 8,
   "ultimosDisenos": [
-    "poster-pack",
-    "vitrina-web",
+    "escena-recarga",
+    "lanzamiento-store",
     "doble-impacto",
-    "escena-recarga"
+    "poster-pack"
   ],
   "escenaPorJuego": {
     "cod-mobile": 1,
     "blood-strike": 0,
     "mobile-legends": 1,
     "pubg-mobile": 1,
-    "roblox": 0,
-    "genshin-impact": 3,
-    "valorant": 3,
+    "roblox": 1,
+    "genshin-impact": 0,
+    "valorant": 0,
     "brawl-stars": 3,
     "arena-breakout": 3,
     "free-fire": 3
   },
   "ofertaPorJuego": {
-    "genshin-impact": 0,
+    "genshin-impact": 1,
     "blood-strike": 0,
-    "valorant": 0,
+    "valorant": 1,
     "brawl-stars": 0,
     "free-fire": 0,
     "arena-breakout": 0,
     "cod-mobile": 0,
     "mobile-legends": 0,
-    "pubg-mobile": 0
+    "pubg-mobile": 0,
+    "roblox": 0
   },
   "paquetePorJuego": {
     "blood-strike": 3,
-    "valorant": 0,
+    "valorant": 1,
     "brawl-stars": 0,
     "free-fire": 0,
     "arena-breakout": 0,
     "cod-mobile": 0,
     "mobile-legends": 0,
-    "pubg-mobile": 0
+    "pubg-mobile": 0,
+    "roblox": 0,
+    "genshin-impact": 0
   },
   "fondoPorJuego": {
     "blood-strike": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\blood-strike\\oficial_04.jpg",
-    "valorant": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\valorant\\oficial_01.jpg",
+    "valorant": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\valorant\\oficial_02.jpg",
     "brawl-stars": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\brawl-stars\\oficial_01.jpg",
     "free-fire": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\free-fire\\oficial_01.jpg",
     "arena-breakout": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\arena-breakout\\oficial_01.jpg",
     "cod-mobile": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\cod-mobile\\oficial_01.jpg",
     "mobile-legends": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\mobile-legends\\oficial_01.jpg",
-    "pubg-mobile": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\pubg-mobile\\oficial_01.jpg"
+    "pubg-mobile": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\pubg-mobile\\oficial_01.jpg",
+    "roblox": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\roblox\\oficial_01.jpg",
+    "genshin-impact": "C:\\Users\\OMEDIC\\Downloads\\RecargasJuegos\\RecargasJuegos\\cache_web\\escenas\\genshin-impact\\oficial_01.jpg"
   },
-  "totalPublicados": 11,
+  "totalPublicados": 14,
   "historial": [
     {
       "fecha": "2026-12-27T06:39:03.680Z",
@@ -488,6 +493,33 @@
       "motorImagen": "arte-oficial(oficial_01.jpg) + escena-recarga",
       "postId": "18109121489561720",
       "archivo": "pubg-mobile_escena-recarga_1798421630345.jpg"
+    },
+    {
+      "fecha": "2026-12-28T19:03:32.425Z",
+      "juego": "Roblox",
+      "diseno": "lanzamiento-store",
+      "paquete": "+400 ROBUX",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + lanzamiento-store",
+      "postId": "18089776343583697",
+      "archivo": "roblox_lanzamiento-store_1798484580040.jpg"
+    },
+    {
+      "fecha": "2026-12-28T21:50:38.307Z",
+      "juego": "Genshin Impact",
+      "diseno": "doble-impacto",
+      "paquete": "BENDICIÓN LUNAR",
+      "motorImagen": "arte-oficial(oficial_01.jpg) + doble-impacto",
+      "postId": "18113969831567050",
+      "archivo": "genshin-impact_doble-impacto_1798494600025.jpg"
+    },
+    {
+      "fecha": "2026-12-29T00:34:18.138Z",
+      "juego": "Valorant",
+      "diseno": "poster-pack",
+      "paquete": "+1,000 VP",
+      "motorImagen": "arte-oficial(oficial_02.jpg) + poster-pack",
+      "postId": "17871690708676141",
+      "archivo": "valorant_poster-pack_1798504440072.jpg"
     }
   ]
 }

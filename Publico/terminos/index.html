@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Términos y Condiciones | Scorpion Gaming</title>
+  <style>
+    :root {
+      --bg-page: #070b12;
+      --bg-topbar: #090c12;
+      --bg-subbar: #080d16;
+      --bg-card: #0c1320;
+      --bg-input: #141b26;
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --accent-red: #ff4d5a;
+      --accent-red-soft: rgba(255, 77, 90, 0.22);
+      --accent-green: #16a34a;
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-page);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+    }
+
+    /* Fila 1: Marca + Selector de cuenta/idioma */
+    .topbar {
+      background: var(--bg-topbar);
+      border-bottom: 1px solid var(--accent-red-soft);
+      box-shadow: 0 2px 18px rgba(255, 77, 90, 0.14);
+      padding: 14px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-red);
+      text-decoration: none;
+      text-shadow: 0 0 14px rgba(255, 77, 90, 0.35);
+    }
+
+    .account-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+    }
+
+    .lang-badge {
+      background: #e11d48;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+
+    /* Fila 2: Navegación + Buscador */
+    .subbar {
+      background: var(--bg-subbar);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      list-style: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    .nav-links a {
+      color: var(--text-main);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a.active,
+    .nav-links a:hover {
+      color: var(--accent-red);
+    }
+
+    .search-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 8px 14px;
+      color: var(--text-main);
+      min-width: 260px;
+      font-size: 0.9rem;
+    }
+
+    .search-box::placeholder { color: var(--text-muted); }
+
+    /* Contenido legal */
+    .container {
+      max-width: 960px;
+      margin: 36px auto;
+      padding: 0 20px 64px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .eyebrow {
+      color: var(--accent-red);
+      font-size: 0.8rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    h1 { font-size: 1.85rem; margin-bottom: 8px; }
+    h2 { font-size: 1.15rem; color: var(--text-main); margin-bottom: 10px; }
+    p, li { color: #d1d5db; font-size: 0.96rem; }
+    ul { padding-left: 20px; margin-top: 8px; }
+    li { margin-bottom: 6px; }
+
+    .meta {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 16px;
+    }
+
+    .accept-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: rgba(22, 163, 74, 0.08);
+      border: 1px solid rgba(22, 163, 74, 0.45);
+      border-radius: 12px;
+      padding: 16px;
+      margin-top: 12px;
+    }
+
+    .btn-primary {
+      margin-top: 14px;
+      background: #ff0015;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="topbar">
+      <a class="brand" href="/">SCORPIONGAMING</a>
+      <div class="account-pill">
+        <span class="lang-badge">es</span>
+        <span>Inventory</span>
+      </div>
+    </div>
+    <nav class="subbar" aria-label="Navegación principal">
+      <ul class="nav-links">
+        <li><a href="/">📦 Recargas</a></li>
+        <li><a href="/">🎮 Catálogo de Juegos</a></li>
+        <li><a href="/">💬 Soporte</a></li>
+        <li><a class="active" href="/terminos">📄 Términos</a></li>
+      </ul>
+      <input class="search-box" type="search" placeholder="Buscar juego o paquete (ej. Free Fire)." />
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <div class="eyebrow">Marco Operativo y Fiscal</div>
+      <h1>Términos y Condiciones de Intermediación</h1>
+      <p class="meta">
+        Titular: <strong>EMPRENDIMIENTO DIMARKOS CONTRERAS</strong> · RIF: <strong>J508226364</strong> · Dominio: scorpiongaming.com.ve · Vigencia: Diciembre 2026[cite: 2, 4]
+      </p>
+      <p>
+        Al solicitar una recarga o gestión de saldo en <strong>Scorpion Gaming</strong>, el usuario autoriza expresamente a la plataforma a actuar como <strong>gestor/intermediario por cuenta y orden del cliente</strong> para tramitar la acreditación del paquete seleccionado en el identificador (ID, UID o cuenta) indicado por el comprador[cite: 4].
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>1. Naturaleza del servicio y desglose de cobro</h2>
+      <ul>
+        <li><strong>Monto por cuenta de terceros:</strong> corresponde al valor de la recarga o saldo trasladado hacia el proveedor o plataforma del juego, sin constituir ingreso propio de intermediación.</li>
+        <li><strong>Comisión por gestión:</strong> corresponde a la tarifa cobrada por el procesamiento, validación y ejecución operativa de la solicitud.</li>
+        <li><strong>Impuestos y comisiones financieras:</strong> la aplicación del IVA (16%) sobre la comisión o base gravable y los cargos bancarios/pasarela se sujetan a la normativa vigente en Venezuela y al soporte documental emitido.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>2. Responsabilidad del ID y trazabilidad</h2>
+      <ul>
+        <li>El cliente es responsable de verificar su ID/UID, servidor y paquete antes de confirmar el pago.</li>
+        <li>Cada operación queda vinculada a un registro interno (orden, fecha/hora, referencia de pago y comprobante de ejecución del proveedor) para auditoría y atención de reclamos.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>3. Aceptación y registro de consentimiento</h2>
+      <form id="accept-terms-form">
+        <label class="accept-box">
+          <input type="checkbox" id="terms-check" required />
+          <span>Acepto los Términos y Condiciones de intermediación y autorizo la gestión de mi recarga bajo los datos ingresados.</span>
+        </label>
+        <button class="btn-primary" type="submit">GUARDAR ACEPTACIÓN</button>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("accept-terms-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const payload = {
+        accepted: document.getElementById("terms-check").checked,
+        acceptedAt: new Date().toISOString(),
+        rif: "J508226364"
+      };
+      console.log("Consentimiento listo para enviar al backend:", payload);
+      alert("Aceptación registrada en el flujo de prueba.");
+    });
+  </script>
+</body>
+</html>

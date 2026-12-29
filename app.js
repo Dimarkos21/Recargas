@@ -262,6 +262,7 @@ app.use(
         "'self'",
         "data:",
         "blob:",
+        "https://assets-prd.ignimgs.com/2023/09/30/mobilelegends-1696089976653.jpg", // LEGEND BANG BANG
         "https://i.pinimg.com/736x/63/cd/f3/63cdf31ccc8d79326a990ec49cad49cf.jpg", // Pug mobile
         "https://live-assets.web.stumbleguys.com/cms/website_309b26b7bc.webp", //stumble guys 
         "https://minigamesville.com/wp-content/smush-webp/2025/08/8-Ball-Pool.png.webp", // 8 ball pool
@@ -393,6 +394,7 @@ app.use('/Registro', express.static(path.resolve('Publico', 'Registro')));
 app.use('/Casa', express.static(path.resolve('Publico', 'Casa')));
 app.use('/Crema-Piel', express.static(path.resolve('Publico', 'Articulo(Crema Piel)')));
 app.use('/salud-visual', express.static(path.resolve('Publico', 'Salud')));
+app.use('/terminos', express.static(path.resolve('Publico', 'terminos')));
 app.use('/Finanzas', express.static(path.resolve('Publico', 'Articulo(Financiero)')));
 app.use('/Tipo-Cristales', express.static(path.resolve('Publico', 'Articulo(Tipo de cristales)')));
 app.use('/Inventario', express.static(path.resolve('Publico', 'Inventario')));
